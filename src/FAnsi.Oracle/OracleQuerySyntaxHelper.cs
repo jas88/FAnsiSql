@@ -500,9 +500,24 @@ public sealed class OracleQuerySyntaxHelper : QuerySyntaxHelper
     {
     }
 
-    public override int MaximumDatabaseLength => 30; // JS 2023-05-11 Can be longer, but Oracle RAC limits to 30
-    public override int MaximumTableLength => 30;
-    public override int MaximumColumnLength => 30;
+    /// <summary>
+    ///     A FAnsi database is an Oracle user, whose name can have 128 bytes like any other from Oracle 12.2.  It has been
+    ///     held to 30 since 2023-05-11 ("Can be longer, but Oracle RAC limits to 30"), when the limits for tables and columns
+    ///     were also cut to 30 because the tests then ran on Oracle 12.1, and has been left there until a longer user name
+    ///     is known to be safe everywhere.
+    /// </summary>
+    public override int MaximumDatabaseLength => 30;
+
+    /// <summary>
+    ///     128, the most bytes in an Oracle name from Oracle 12.2 where COMPATIBLE is 12.2 or higher.  Oracle 12.1, and a
+    ///     later server with a lower COMPATIBLE, allows 30 and rejects a longer name with ORA-00972.  The limit is in bytes
+    ///     of the database character set while validation counts characters: see the remarks on
+    ///     <see cref="IQuerySyntaxHelper.MaximumTableLength" />.
+    /// </summary>
+    public override int MaximumTableLength => 128;
+
+    /// <inheritdoc cref="MaximumTableLength" />
+    public override int MaximumColumnLength => 128;
 
 
     public override string OpenQualifier => "\"";

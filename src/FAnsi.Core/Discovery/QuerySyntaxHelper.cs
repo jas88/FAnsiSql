@@ -554,7 +554,7 @@ public abstract partial class QuerySyntaxHelper(
 
         if (candidate.Length > maximumLengthAllowed)
             return string.Format(CultureInfo.InvariantCulture, ValidateNameTooLongFormat,
-                objectType, candidate[..maximumLengthAllowed], DatabaseType, maximumLengthAllowed);
+                objectType, candidate, DatabaseType, maximumLengthAllowed, candidate.Length);
 
         // FAnsi always wraps/quotes identifiers when generating SQL, so special characters
         // like (), [], $, etc. are allowed. All supported databases permit these in quoted identifiers.

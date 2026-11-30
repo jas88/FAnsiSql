@@ -15,6 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     to the GitHub release if both pass
 
 ### Fixed
+- **Oracle: table and column names longer than 30 characters were refused**
+  - `MaximumTableLength` and `MaximumColumnLength` were 30 for Oracle, so `ValidateTableName` and `ValidateColumnName`
+    (and with them `CreateTable`, `ExpectTable` and `Rename`) threw `RuntimeNameException` for names the server accepts,
+    and `DiscoverTables` left out tables with such names. They are now 128, the limit from Oracle 12.2 where `COMPATIBLE`
+    is 12.2 or higher. The limit had been 128 until 2023, when it was cut to 30 because the tests then ran on Oracle 12.1
+  - Oracle 12.1, and a later server with a lower `COMPATIBLE`, still allows only 30 bytes. FAnsi no longer refuses a
+    longer name there itself: the server does, with ORA-00972
+  - Oracle counts the bytes of a name in the character set of the database, while name validation counts characters
+    on every DBMS, so a name with characters outside ASCII can pass validation and still be too long for the server.
+    This is now documented on `IQuerySyntaxHelper.MaximumTableLength`
+  - `MaximumDatabaseLength` is unchanged at 30 for Oracle
+- **The message for a name that is too long cut the name to the length allowed**
+  - `ValidateDatabaseName`, `ValidateTableName` and `ValidateColumnName` reported the 35 character
+    `CachedAggregateConfigurationResults` as `'CachedAggregateConfigurationRe'`, which is a name of the length allowed.
+    The message now gives the whole name and its length: `Table name 'CachedAggregateConfigurationResults' is too long
+    for the DBMS (Oracle supports maximum length of 30, the name has 35)`
 - **SQL Server and SQLite: a bulk insert that failed in a transaction took 30 seconds to say so**
   - When a bulk insert fails, FAnsi inserts the rows again one at a time to find the row at fault, and used to do so
     on a new connection. If the bulk insert was running in a transaction of the caller, that transaction still held

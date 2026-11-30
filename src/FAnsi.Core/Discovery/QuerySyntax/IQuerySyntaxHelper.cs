@@ -64,11 +64,21 @@ public interface IQuerySyntaxHelper
     /// <summary>
     ///     The maximum number of characters allowed in table names according to the DBMS
     /// </summary>
+    /// <remarks>
+    ///     Name validation (<see cref="ValidateTableName" /> and the like) compares this with the number of characters
+    ///     (UTF-16 code units) in the name.  Some DBMS count bytes instead: Oracle counts the bytes of the name in the
+    ///     character set of the database, and PostgreSQL the bytes of its UTF-8.  A name of plain ASCII is the same length
+    ///     either way, but a name with other characters can pass validation and still be too long for the server, which
+    ///     then rejects it itself (ORA-00972 on Oracle; PostgreSQL shortens the name instead).
+    /// </remarks>
     int MaximumTableLength { get; }
 
     /// <summary>
     ///     The maximum number of characters allowed in column names according to the DBMS
     /// </summary>
+    /// <remarks>
+    ///     <inheritdoc cref="MaximumTableLength" path="/remarks" />
+    /// </remarks>
     int MaximumColumnLength { get; }
 
     /// <summary>
