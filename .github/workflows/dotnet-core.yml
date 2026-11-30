@@ -40,12 +40,12 @@ jobs:
         curl -sL https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
         sudo add-apt-repository "deb [arch=amd64] https://packages.microsoft.com/ubuntu/22.04/mssql-server-2022 jammy main"
 
-    - name: Cache and install database packages
-      uses: awalsh128/cache-apt-pkgs-action@v1.6.3
-      with:
-        packages: libeatmydata1 apt-transport-https curl postgresql postgresql-contrib mssql-tools mssql-server
-        version: 1.0
-        execute_install_scripts: true
+    # A real install every run, not files restored from a cache: the packages' own scripts only work under dpkg
+    # (the package lists were refreshed when the repository was added above)
+    - name: Install database packages
+      run: |
+        sudo ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt-get install --yes \
+          libeatmydata1 apt-transport-https curl postgresql postgresql-contrib mssql-tools mssql-server
 
     - name: Configure and start databases
       run: |
