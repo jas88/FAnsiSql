@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-11-30
+
 ### Added
 - **MariaDB support in FAnsiSql.MySql**
   - `DatabaseType.MySql` now works with MariaDB as well as MySQL, with the same connection strings and API. It has been
@@ -1150,7 +1152,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Drop table to work correctly with Views
 - Exists now works correctly for Views (previously it would return true if there was no view but a table with the same name)
 
-[Unreleased]: https://github.com/jas88/FAnsiSql/compare/v3.8.0...main
+[Unreleased]: https://github.com/jas88/FAnsiSql/compare/v3.9.0...main
+[3.9.0]: https://github.com/jas88/FAnsiSql/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/jas88/FAnsiSql/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/jas88/FAnsiSql/compare/v3.6.3...v3.7.0
 [3.6.3]: https://github.com/jas88/FAnsiSql/compare/v3.6.2...v3.6.3
