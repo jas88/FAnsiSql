@@ -226,7 +226,7 @@
     <comment>{0} is an database object type e.g. "Database", "Table" etc</comment>
   </data>
   <data name="QuerySyntaxHelper_ValidateName__0__name___1___is_too_long_for_the_DBMS___2__supports_maximum_length_of__3__" xml:space="preserve">
-    <value>{0} name '{1}' is too long for the DBMS ({2} supports maximum length of {3})</value>
+    <value>{0} name '{1}' is too long for the DBMS ({2} supports maximum length of {3}, the name has {4})</value>
   </data>
   <data name="QuerySyntaxHelper_ValidateName__0__name___1___contained_unsupported__by_FAnsi__characters___Unsupported_characters_are__2_" xml:space="preserve">
     <value>{0} name '{1}' contained unsupported (by FAnsi) characters.  Unsupported characters are:{2}</value>

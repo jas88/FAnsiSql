@@ -436,7 +436,7 @@ namespace FAnsi {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to {0} name &apos;{1}&apos; is too long for the DBMS ({2} supports maximum length of {3}).
+        ///   Looks up a localized string similar to {0} name &apos;{1}&apos; is too long for the DBMS ({2} supports maximum length of {3}, the name has {4}).
         /// </summary>
         public static string QuerySyntaxHelper_ValidateName__0__name___1___is_too_long_for_the_DBMS___2__supports_maximum_length_of__3__ {
             get {

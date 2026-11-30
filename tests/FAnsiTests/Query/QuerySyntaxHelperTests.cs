@@ -272,6 +272,110 @@ internal sealed class QuerySyntaxHelperTests
             syntaxHelper.ValidateDatabaseName(new string('A', syntaxHelper.MaximumDatabaseLength)));
     }
 
+    /// <summary>
+    ///     Oracle has allowed names of 128 bytes since 12.2 (with COMPATIBLE 12.2 or higher), so table and column names
+    ///     longer than the 30 bytes of earlier versions have to pass validation.  The database limit stays at 30.
+    /// </summary>
+    [Test]
+    public void Test_NameValidation_OracleLimits()
+    {
+        var syntaxHelper = ImplementationManager.GetImplementation(DatabaseType.Oracle).GetQuerySyntaxHelper();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(syntaxHelper.MaximumTableLength, Is.EqualTo(128));
+            Assert.That(syntaxHelper.MaximumColumnLength, Is.EqualTo(128));
+            Assert.That(syntaxHelper.MaximumDatabaseLength, Is.EqualTo(30));
+        });
+    }
+
+    [TestCase(DatabaseType.MicrosoftSQLServer, 128)]
+    [TestCase(DatabaseType.MySql, 64)]
+    [TestCase(DatabaseType.Oracle, 128)]
+    [TestCase(DatabaseType.PostgreSql, 63)]
+    [TestCase(DatabaseType.Sqlite, 1024)]
+    public void Test_NameValidation_TableAndColumnLength(DatabaseType dbType, int expectedLimit)
+    {
+        var syntaxHelper = ImplementationManager.GetImplementation(dbType).GetQuerySyntaxHelper();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(syntaxHelper.MaximumTableLength, Is.EqualTo(expectedLimit));
+            Assert.That(syntaxHelper.MaximumColumnLength, Is.EqualTo(expectedLimit));
+
+            Assert.DoesNotThrow(() => syntaxHelper.ValidateTableName(new string('A', expectedLimit)));
+            Assert.DoesNotThrow(() => syntaxHelper.ValidateColumnName(new string('A', expectedLimit)));
+            Assert.Throws<RuntimeNameException>(() =>
+                syntaxHelper.ValidateTableName(new string('A', expectedLimit + 1)));
+            Assert.Throws<RuntimeNameException>(() =>
+                syntaxHelper.ValidateColumnName(new string('A', expectedLimit + 1)));
+        });
+    }
+
+    /// <summary>
+    ///     Names that RDMP uses, which are longer than the 30 characters Oracle names were once held to
+    /// </summary>
+    [TestCaseSource(typeof(All), nameof(All.DatabaseTypes))]
+    public void Test_NameValidation_NamesLongerThan30(DatabaseType dbType)
+    {
+        var syntaxHelper = ImplementationManager.GetImplementation(dbType).GetQuerySyntaxHelper();
+
+        Assert.Multiple(() =>
+        {
+            Assert.DoesNotThrow(() => syntaxHelper.ValidateTableName("CachedAggregateConfigurationResults"));
+            Assert.DoesNotThrow(() => syntaxHelper.ValidateTableName("TEST_SCRATCHAREA_MYTABLE_STAGING"));
+            Assert.DoesNotThrow(() => syntaxHelper.ValidateColumnName("AVeryLongColumnNameOfMoreThanThirtyCharacters"));
+        });
+    }
+
+    /// <summary>
+    ///     The message for a name that is too long gives the whole name, not the name cut to the length allowed
+    /// </summary>
+    [TestCaseSource(typeof(All), nameof(All.DatabaseTypes))]
+    public void Test_NameValidation_TooLongMessageHasWholeName(DatabaseType dbType)
+    {
+        var syntaxHelper = ImplementationManager.GetImplementation(dbType).GetQuerySyntaxHelper();
+
+        var limit = syntaxHelper.MaximumTableLength;
+        var name = $"{new string('A', limit)}TheEnd";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(syntaxHelper.IsValidTableName(name, out var tableReason), Is.False);
+            Assert.That(tableReason,
+                Is.EqualTo(
+                    $"Table name '{name}' is too long for the DBMS ({dbType} supports maximum length of {limit}, the name has {name.Length})"));
+
+            Assert.That(syntaxHelper.IsValidColumnName(name, out var columnReason), Is.False);
+            Assert.That(columnReason, Does.StartWith($"Column name '{name}' is too long"));
+
+            var databaseName = $"{new string('A', syntaxHelper.MaximumDatabaseLength)}TheEnd";
+            var ex = Assert.Throws<RuntimeNameException>(() => syntaxHelper.ValidateDatabaseName(databaseName));
+            Assert.That(ex?.Message, Does.StartWith($"Database name '{databaseName}' is too long"));
+        });
+    }
+
+    /// <summary>
+    ///     Validation counts characters (UTF-16 code units), although Oracle counts the bytes of the name in the character
+    ///     set of the database.  A name within the limit in characters passes validation whatever it is in bytes, and the
+    ///     server has the last word: see the remarks on <see cref="IQuerySyntaxHelper.MaximumTableLength" />.
+    /// </summary>
+    [Test]
+    public void Test_NameValidation_OracleCountsCharactersNotBytes()
+    {
+        var syntaxHelper = ImplementationManager.GetImplementation(DatabaseType.Oracle).GetQuerySyntaxHelper();
+
+        // 128 characters, but 256 bytes in UTF-8 (AL32UTF8)
+        var name = new string('é', 128);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(syntaxHelper.IsValidTableName(name, out _));
+            Assert.That(syntaxHelper.IsValidColumnName(name, out _));
+            Assert.That(syntaxHelper.IsValidTableName($"{name}é", out _), Is.False);
+        });
+    }
+
     [Test]
     public void Test_MakeHeaderNameSensible_Unicode()
     {
